@@ -156,7 +156,8 @@
     scroll-margin-top: 2rem;
   }
   .card-header { display:flex; align-items:flex-start; gap:12px; margin-bottom:1rem; }
-  .card-icon { font-size:26px; flex-shrink:0; margin-top:2px; }
+  .card-icon { font-size:26px; flex-shrink:0; margin-top:2px; cursor:pointer;}
+  /* Nivvv .card-icon { font-size:26px; flex-shrink:0; margin-top:2px; } */
   .card-prompt { font-size:16px; font-weight:700; line-height:1.55; }
 
   .responses-area {
@@ -316,7 +317,8 @@
 <div class="app">
 
   <!-- HERO -->
-  <section class="hero">
+  <!-- Nivvv <section class="hero"> -->
+    <section class="hero" id="top">
     <div class="hero-header">
       <span class="emoji">💬</span>
       <h1>סיכום החוויה במכינה</h1>
@@ -397,7 +399,8 @@ function buildCards() {
     wrapper.innerHTML =
       '<div class="card">' +
         '<div class="card-header">' +
-          '<span class="card-icon">' + p.icon + '</span>' +
+          /*Nivvv '<span class="card-icon">' + p.icon + '</span>' + */
+          '<a class="card-icon" href="#top" title="חזרה לתחילת העמוד">' + p.icon + '</a>' +
           '<div class="card-prompt">' + p.text + '</div>' +
         '</div>' +
         '<div class="responses-area" id="resp-' + i + '"></div>' +
