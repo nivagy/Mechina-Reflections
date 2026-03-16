@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>שיקופי מכינה 💬</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --font: 'Heebo', sans-serif;
+    --bg: #f7f5f0;
+    --text: #1a1a2e;
+    --text-muted: #666;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, #c0b8d0 1px, transparent 1px);
+    background-size: 28px 28px;
+    opacity: 0.22;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; }
+
+  /* ===== HERO ===== */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1rem 3rem;
+    overflow: hidden;
+  }
+
+  .hero-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+  .hero-header .emoji { font-size: 52px; display: block; margin-bottom: 0.4rem; }
+  .hero-header h1 { font-size: 32px; font-weight: 800; color: #3d2b8c; letter-spacing: -0.5px; }
+  .hero-header p { font-size: 15px; color: var(--text-muted); margin-top: 6px; }
+
+  /* Cloud mosaic */
+  .clouds-mosaic {
+    width: 100%;
+    max-width: 860px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 20px;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .cloud-prompt {
+    border-radius: 40px;
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    cursor: pointer;
+    border: 2.5px solid;
+    transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.15s;
+    text-decoration: none;
+    display: inline-block;
+    max-width: 360px;
+    text-align: center;
+    position: relative;
+  }
+  .cloud-prompt:hover {
+    box-shadow: 8px 8px 0 currentColor !important;
+    z-index: 2;
+  }
+
+  /* Each cloud gets its base rotation via inline style, hover overrides via JS */
+
+  /* Cloud color themes */
+  .cp-purple { background:#f0eefe; border-color:#c5bcf5; box-shadow:4px 4px 0 #c5bcf5; color:#3d2b8c; }
+  .cp-teal   { background:#e0f5ee; border-color:#7dd9b8; box-shadow:4px 4px 0 #7dd9b8; color:#085041; }
+  .cp-coral  { background:#faeae4; border-color:#f5aa88; box-shadow:4px 4px 0 #f5aa88; color:#4A1B0C; }
+  .cp-pink   { background:#fce8f2; border-color:#f2a8c8; box-shadow:4px 4px 0 #f2a8c8; color:#4B1528; }
+  .cp-blue   { background:#e4f1fb; border-color:#90c4ef; box-shadow:4px 4px 0 #90c4ef; color:#042C53; }
+  .cp-amber  { background:#fef3da; border-color:#f5c96a; box-shadow:4px 4px 0 #f5c96a; color:#412402; }
+  .cp-green  { background:#ecf7e0; border-color:#b0d87a; box-shadow:4px 4px 0 #b0d87a; color:#173404; }
+
+  /* Scroll hint */
+  .scroll-hint {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    font-size: 13px;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  .scroll-hint svg { width: 22px; height: 22px; opacity: 0.45; }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(7px); }
+  }
+
+  /* ===== CARDS SECTION ===== */
+  .cards-section {
+    padding: 3rem 1rem 5rem;
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  .reset-bar {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 2.4rem;
+  }
+  .reset-btn {
+    background: #fff;
+    border: 2px solid #e0d8f0;
+    border-radius: 99px;
+    padding: 10px 28px;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    color: #993556;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 #e0d8f0;
+    transition: transform 0.12s, box-shadow 0.12s, background 0.12s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .reset-btn:hover { background:#fce8f2; transform:scale(1.04); box-shadow:5px 5px 0 #f2a8c8; }
+  .reset-btn:active { transform:scale(0.97); box-shadow:1px 1px 0 #e0d8f0; }
+
+  .cards-grid { display: flex; flex-direction: column; gap: 1.75rem; }
+
+  .card {
+    border-radius: 20px;
+    padding: 1.5rem;
+    border: 2px solid;
+    scroll-margin-top: 2rem;
+  }
+  .card-header { display:flex; align-items:flex-start; gap:12px; margin-bottom:1rem; }
+  .card-icon { font-size:26px; flex-shrink:0; margin-top:2px; }
+  .card-prompt { font-size:16px; font-weight:700; line-height:1.55; }
+
+  .responses-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 32px;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+  }
+
+  .bubble {
+    border-radius: 18px 18px 18px 4px;
+    padding: 8px 14px; font-size:14px; line-height:1.5;
+    max-width:100%; word-break:break-word;
+    animation: popIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    display:flex; align-items:center; gap:6px;
+  }
+  .cloud {
+    border-radius: 40px;
+    padding: 8px 18px; font-size:14px; line-height:1.5;
+    max-width:100%; word-break:break-word;
+    animation: floatIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    display:flex; align-items:center; gap:6px;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.1);
+  }
+  .tag {
+    border-radius: 999px;
+    padding: 6px 16px; font-size:13px; font-weight:700; line-height:1.5;
+    max-width:100%; word-break:break-word;
+    animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    display:flex; align-items:center; gap:6px; letter-spacing:0.2px;
+  }
+
+  @keyframes popIn {
+    from { transform:scale(0.4); opacity:0; }
+    to   { transform:scale(1);   opacity:1; }
+  }
+  @keyframes floatIn {
+    from { transform:translateY(14px) scale(0.7); opacity:0; }
+    to   { transform:translateY(0)    scale(1);   opacity:1; }
+  }
+
+  .delete-btn {
+    font-size:11px; cursor:pointer; opacity:0.5;
+    flex-shrink:0; line-height:1;
+    border:none; background:none; padding:0;
+    font-family:var(--font); color:inherit;
+  }
+  .delete-btn:hover { opacity:1; }
+
+  .input-row { display:flex; gap:8px; }
+  .input-row input {
+    flex:1; padding:10px 16px; border-radius:99px; border:2px solid;
+    background:#fff; font-size:14px; font-family:var(--font);
+    color:var(--text); outline:none; transition:box-shadow 0.15s;
+  }
+  .input-row input::placeholder { color:#bbb; }
+  .input-row input:focus { box-shadow:0 0 0 3px rgba(0,0,0,0.07); }
+  .input-row button {
+    padding:10px 20px; border-radius:99px; border:none;
+    font-size:14px; font-family:var(--font); font-weight:700;
+    cursor:pointer; white-space:nowrap;
+    transition:transform 0.12s, opacity 0.12s;
+  }
+  .input-row button:hover { opacity:0.88; transform:scale(1.04); }
+  .input-row button:active { transform:scale(0.96); }
+
+  /* Card themes */
+  .theme-purple .card { background:#f0eefe; border-color:#c5bcf5; box-shadow:4px 4px 0 #c5bcf5; }
+  .theme-purple .card-prompt { color:#3d2b8c; }
+  .theme-purple .input-row input { border-color:#c5bcf5; }
+  .theme-purple .input-row button { background:#534AB7; color:#fff; }
+  .theme-purple .bubble { background:#534AB7; color:#fff; }
+
+  .theme-teal .card { background:#e0f5ee; border-color:#7dd9b8; box-shadow:4px 4px 0 #7dd9b8; }
+  .theme-teal .card-prompt { color:#085041; }
+  .theme-teal .input-row input { border-color:#7dd9b8; }
+  .theme-teal .input-row button { background:#0F6E56; color:#fff; }
+  .theme-teal .cloud { background:#1D9E75; color:#fff; }
+
+  .theme-coral .card { background:#faeae4; border-color:#f5aa88; box-shadow:4px 4px 0 #f5aa88; }
+  .theme-coral .card-prompt { color:#4A1B0C; }
+  .theme-coral .input-row input { border-color:#f5aa88; }
+  .theme-coral .input-row button { background:#D85A30; color:#fff; }
+  .theme-coral .bubble { background:#D85A30; color:#fff; }
+
+  .theme-pink .card { background:#fce8f2; border-color:#f2a8c8; box-shadow:4px 4px 0 #f2a8c8; }
+  .theme-pink .card-prompt { color:#4B1528; }
+  .theme-pink .input-row input { border-color:#f2a8c8; }
+  .theme-pink .input-row button { background:#993556; color:#fff; }
+  .theme-pink .tag { background:#D4537E; color:#fff; }
+
+  .theme-blue .card { background:#e4f1fb; border-color:#90c4ef; box-shadow:4px 4px 0 #90c4ef; }
+  .theme-blue .card-prompt { color:#042C53; }
+  .theme-blue .input-row input { border-color:#90c4ef; }
+  .theme-blue .input-row button { background:#185FA5; color:#fff; }
+  .theme-blue .bubble { background:#378ADD; color:#fff; }
+
+  .theme-amber .card { background:#fef3da; border-color:#f5c96a; box-shadow:4px 4px 0 #f5c96a; }
+  .theme-amber .card-prompt { color:#412402; }
+  .theme-amber .input-row input { border-color:#f5c96a; }
+  .theme-amber .input-row button { background:#BA7517; color:#fff; }
+  .theme-amber .cloud { background:#EF9F27; color:#412402; }
+
+  .theme-green .card { background:#ecf7e0; border-color:#b0d87a; box-shadow:4px 4px 0 #b0d87a; }
+  .theme-green .card-prompt { color:#173404; }
+  .theme-green .input-row input { border-color:#b0d87a; }
+  .theme-green .input-row button { background:#3B6D11; color:#fff; }
+  .theme-green .tag { background:#639922; color:#fff; }
+
+  footer { text-align:center; padding-bottom:2.5rem; font-size:13px; color:#bbb; }
+
+  /* Custom confirm dialog */
+  .dialog-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .dialog-overlay.open { display: flex; }
+  .dialog-box {
+    background: #fff;
+    border-radius: 20px;
+    border: 2px solid #e0d8f0;
+    box-shadow: 6px 6px 0 #d4caec;
+    padding: 2rem 2rem 1.5rem;
+    max-width: 360px;
+    width: 90%;
+    text-align: center;
+    font-family: var(--font);
+  }
+  .dialog-box p { font-size: 16px; font-weight: 700; color: #3d2b8c; margin-bottom: 0.4rem; }
+  .dialog-box small { font-size: 13px; color: var(--text-muted); }
+  .dialog-actions { display: flex; gap: 10px; justify-content: center; margin-top: 1.4rem; }
+  .dialog-actions button {
+    padding: 10px 24px; border-radius: 99px; border: 2px solid;
+    font-size: 14px; font-family: var(--font); font-weight: 700;
+    cursor: pointer; transition: transform 0.12s, opacity 0.12s;
+  }
+  .dialog-actions button:hover { opacity: 0.85; transform: scale(1.04); }
+  .btn-confirm { background: #993556; border-color: #993556; color: #fff; }
+  .btn-cancel  { background: #fff; border-color: #e0d8f0; color: var(--text-muted); }
+
+  @media (max-width:520px) {
+    .hero-header h1 { font-size:24px; }
+    .cloud-prompt { font-size:13px; padding:10px 16px; }
+    .card { padding:1.1rem 1rem; }
+    .input-row button { padding:10px 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-header">
+      <span class="emoji">💬</span>
+      <h1>שיקופי מכינה</h1>
+      <p>לחצו על משפט כדי לגלול אליו ולהגיב</p>
+    </div>
+
+    <div class="clouds-mosaic" id="cloudsMosaic"></div>
+
+    <div class="scroll-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+      <span>גללו למטה להגבה</span>
+    </div>
+  </section>
+
+  <!-- CARDS -->
+  <section class="cards-section">
+    <div class="reset-bar">
+      <button class="reset-btn" onclick="resetAll()">↺ &nbsp;התחל מחדש — מחק את כל התגובות</button>
+    </div>
+    <div class="cards-grid" id="cardsGrid"></div>
+  </section>
+
+  <footer>נוצר עם ❤️ למכינה</footer>
+</div>
+
+<!-- Custom confirm dialog -->
+<div class="dialog-overlay" id="resetDialog">
+  <div class="dialog-box">
+    <p>למחוק את כל התגובות?</p>
+    <small>לא ניתן לשחזר את מה שנמחק</small>
+    <div class="dialog-actions">
+      <button class="btn-confirm" onclick="confirmReset()">כן, מחק הכל</button>
+      <button class="btn-cancel"  onclick="closeDialog()">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const prompts = [
+  { text: "במהלך הלמידה במכינה למדתי על עצמי ש...",                                       theme:"purple", style:"bubble", icon:"🌱", rot:-10 },
+  { text: "הכי אהבתי במכינה...",                                                            theme:"teal",   style:"cloud",  icon:"⭐", rot:5   },
+  { text: "דברים שעדיין קשה לי איתם במכינה הם...",                                         theme:"coral",  style:"bubble", icon:"🧗", rot:-15 },
+  { text: "_____ עזר לי להתמודד ולהמשיך להגיע למכינה",                                     theme:"pink",   style:"tag",    icon:"🤝", rot:8   },
+  { text: "האתגר הכי גדול שהתמודדתי איתו במכינה היה...",                                   theme:"blue",   style:"bubble", icon:"🏔️",rot:-5  },
+  { text: "כשהתחלתי את המכינה בשפה/אנגלית/מתמטיקה היה...",                                theme:"amber",  style:"cloud",  icon:"📚", rot:12  },
+  { text: "הדברים שהשתנו בי מאז שנכנסתי למכינה הם... (איך התחלתי ואיך אני מסיימ/ת)",     theme:"green",  style:"tag",    icon:"🦋", rot:-8  }
+];
+
+const state = prompts.map(() => []);
+
+function buildClouds() {
+  const mosaic = document.getElementById('cloudsMosaic');
+  prompts.forEach((p, i) => {
+    const a = document.createElement('a');
+    a.href = '#card-' + i;
+    a.className = 'cloud-prompt cp-' + p.theme;
+    a.style.transform = 'rotate(' + p.rot + 'deg)';
+    a.addEventListener('mouseenter', () => {
+      a.style.transform = 'rotate(' + p.rot + 'deg) scale(1.07)';
+    });
+    a.addEventListener('mouseleave', () => {
+      a.style.transform = 'rotate(' + p.rot + 'deg)';
+    });
+    a.textContent = p.icon + ' ' + p.text;
+    mosaic.appendChild(a);
+  });
+}
+
+function buildCards() {
+  const grid = document.getElementById('cardsGrid');
+  prompts.forEach((p, i) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'theme-' + p.theme;
+    wrapper.id = 'card-' + i;
+    wrapper.innerHTML =
+      '<div class="card">' +
+        '<div class="card-header">' +
+          '<span class="card-icon">' + p.icon + '</span>' +
+          '<div class="card-prompt">' + p.text + '</div>' +
+        '</div>' +
+        '<div class="responses-area" id="resp-' + i + '"></div>' +
+        '<div class="input-row">' +
+          '<input type="text" id="inp-' + i + '" placeholder="כתבו תגובה כאן..." maxlength="200" />' +
+          '<button onclick="addResponse(' + i + ')">הוסף ✦</button>' +
+        '</div>' +
+      '</div>';
+    grid.appendChild(wrapper);
+    wrapper.querySelector('#inp-' + i).addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') addResponse(i);
+    });
+  });
+}
+
+function renderResponses(i) {
+  const area = document.getElementById('resp-' + i);
+  if (!area) return;
+  area.innerHTML = '';
+  state[i].forEach(function(text, j) {
+    const el = document.createElement('div');
+    el.className = prompts[i].style;
+    const del = document.createElement('button');
+    del.className = 'delete-btn';
+    del.textContent = '✕';
+    del.title = 'הסר';
+    del.onclick = function() { removeResponse(i, j); };
+    const span = document.createElement('span');
+    span.textContent = text;
+    el.appendChild(del);
+    el.appendChild(span);
+    area.appendChild(el);
+  });
+}
+
+function addResponse(i) {
+  const inp = document.getElementById('inp-' + i);
+  const val = inp.value.trim();
+  if (!val) return;
+  state[i].push(val);
+  inp.value = '';
+  renderResponses(i);
+}
+
+function removeResponse(i, j) {
+  state[i].splice(j, 1);
+  renderResponses(i);
+}
+
+function resetAll() {
+  document.getElementById('resetDialog').classList.add('open');
+}
+
+function closeDialog() {
+  document.getElementById('resetDialog').classList.remove('open');
+}
+
+function confirmReset() {
+  state.forEach(function(arr, i) { arr.length = 0; renderResponses(i); });
+  closeDialog();
+}
+
+document.getElementById('resetDialog').addEventListener('click', function(e) {
+  if (e.target === this) closeDialog();
+});
+
+buildClouds();
+buildCards();
+</script>
+</body>
+</html>
